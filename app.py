@@ -3,6 +3,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime
 import psycopg2
 import psycopg2.extras
+from geo_location import add_hop_locations
 from route_trace import run_manual_traceroute
 
 app = Flask(__name__)
@@ -107,7 +108,7 @@ def dashboard():
     if request.method == 'POST':
         target_host = request.form.get('target', '').strip()
         if target_host:
-            traceroute_results = run_manual_traceroute(target_host)
+            traceroute_results = add_hop_locations(run_manual_traceroute(target_host))
         
     return render_template('dashboard.html', username=session['username'], results=traceroute_results, target=target_host)
 

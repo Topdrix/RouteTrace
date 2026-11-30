@@ -17,6 +17,15 @@ ICMP responses through Python sockets. It does not call the operating system's
 4. Register an account, log in, and enter a host name or IPv4 address on the
    dashboard.
 
+The dashboard adds an approximate city/region/country beside each responding
+public hop using the [ipwho.is API](https://ipwho.is/). Each unique public hop
+IP is sent to that provider over HTTPS; private and non-public addresses are
+identified locally and are not sent. Their displayed locations are estimated
+from the nearest public hop with a known location. The free endpoint is limited
+to 1,000 requests per day per server IP, and locations may be unavailable if
+the provider cannot be reached. IP geolocation is approximate and may not
+identify the router's exact physical location.
+
 ## Run a trace from the terminal
 
 From the project directory, run:

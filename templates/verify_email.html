@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102b3e">
+    <title>Verify email | RouteTrace</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+</head>
+<body class="auth-page">
+    <section class="auth-story" aria-label="About RouteTrace">
+        <a class="brand" href="{{ url_for('home') }}">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span>RouteTrace</span>
+        </a>
+        <div class="story-copy">
+            <p class="eyebrow">One last step</p>
+            <h1>Confirm your <span>email.</span></h1>
+            <p>Verify this address to finish creating your RouteTrace account.</p>
+        </div>
+        <div class="story-note">A clearer view of your network, one hop at a time</div>
+    </section>
+    <main class="auth-panel">
+        <div class="auth-form-card">
+            <h2>Verify your email</h2>
+            <p class="form-intro">This confirmation link expires in 24 hours.</p>
+            <form method="POST" action="{{ url_for('verify_email', token=token) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="primary-button">Verify email address</button>
+            </form>
+        </div>
+    </main>
+</body>
+</html>

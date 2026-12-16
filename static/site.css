@@ -341,6 +341,17 @@ a:hover {
     line-height: 1.5;
 }
 
+.form-success {
+    margin: 0 0 22px;
+    padding: 12px 14px;
+    border: 1px solid #cce8d2;
+    border-radius: 9px;
+    background: #f0faf2;
+    color: #28643a;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
 .dashboard-page {
     min-height: 100vh;
     background:

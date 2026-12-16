@@ -13,9 +13,11 @@ ICMP responses through Python sockets. It does not call the operating system's
 1. Install the packages with `python -m pip install -r requirements.txt`.
 2. Make sure PostgreSQL is running and the database connection settings near
    the top of `app.py` match your local database.
-3. Start the app with `python app.py`, then open `http://127.0.0.1:5000`.
-4. Register an account, log in, and enter a host name or IPv4 address on the
-   dashboard.
+3. Copy `.env.example` to `.env`. Set the SMTP values from your email provider,
+   including its verified sender address. Set `APP_BASE_URL` to your public
+   HTTPS URL when deployed. Keep `.env` private.
+4. Start the app with `python app.py`, then open `http://127.0.0.1:5000`.
+5. Register an account and confirm the email link before logging in.
 
 The dashboard adds an approximate city/region/country beside each responding
 public hop using the [ipwho.is API](https://ipwho.is/). Each unique public hop
@@ -25,6 +27,10 @@ from the nearest public hop with a known location. The free endpoint is limited
 to 1,000 requests per day per server IP, and locations may be unavailable if
 the provider cannot be reached. IP geolocation is approximate and may not
 identify the router's exact physical location.
+
+Verification links expire after 24 hours. Resend requests are limited to one
+per account per minute. Existing accounts remain verified when this feature is
+added.
 
 ## Run a trace from the terminal
 

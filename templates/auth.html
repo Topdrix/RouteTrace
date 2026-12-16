@@ -33,8 +33,12 @@
             {% if error %}
                 <div class="form-error" role="alert">{{ error }}</div>
             {% endif %}
+            {% if success %}
+                <div class="form-success" role="status">{{ success }}</div>
+            {% endif %}
 
             <form action="{{ url_for('register' if mode == 'register' else 'login') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <div class="field">
                     <label for="username">{{ 'Username' if mode == 'register' else 'Username or email' }}</label>
                     <input id="username" type="text" name="{{ 'username' if mode == 'register' else 'identifier' }}" placeholder="{{ 'Choose a username' if mode == 'register' else 'Enter your username or email' }}" required autocomplete="username">
@@ -72,6 +76,11 @@
                     New to RouteTrace?<a href="{{ url_for('register') }}">Create an account</a>
                 {% endif %}
             </p>
+            {% if show_resend or mode == 'login' %}
+                <p class="form-switch">
+                    <a href="{{ url_for('resend_verification') }}">Didn't receive a verification email?</a>
+                </p>
+            {% endif %}
         </div>
     </main>
 </body>

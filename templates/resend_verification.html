@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102b3e">
+    <title>Resend verification | RouteTrace</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+</head>
+<body class="auth-page">
+    <section class="auth-story" aria-label="About RouteTrace">
+        <a class="brand" href="{{ url_for('home') }}">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span>RouteTrace</span>
+        </a>
+        <div class="story-copy">
+            <p class="eyebrow">Email confirmation</p>
+            <h1>Check your <span>inbox.</span></h1>
+            <p>Request a fresh confirmation link for your RouteTrace account.</p>
+        </div>
+        <div class="story-note">A clearer view of your network, one hop at a time</div>
+    </section>
+    <main class="auth-panel">
+        <div class="auth-form-card">
+            <h2>Resend verification email</h2>
+            {% if message %}
+                <div class="form-success" role="status">{{ message }}</div>
+            {% else %}
+                <p class="form-intro">Enter your account email and we’ll send a new link if needed.</p>
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <div class="field">
+                        <label for="email">Email address</label>
+                        <input id="email" type="email" name="email" required autocomplete="email">
+                    </div>
+                    <button type="submit" class="primary-button">Send verification link</button>
+                </form>
+            {% endif %}
+            <p class="form-switch"><a href="{{ url_for('login') }}">Back to login</a></p>
+        </div>
+    </main>
+</body>
+</html>

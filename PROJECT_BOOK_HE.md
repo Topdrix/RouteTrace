@@ -22,6 +22,8 @@ RouteTrace הוא יישום אינטרנט מקומי שמאפשר למשתמש
 | [`app.py`](./app.py) | היישום הראשי: חיבור למסד הנתונים, הרשמה, התחברות, ניהול חשבון, ממשק מנהל וניתוב פעולות האתר. |
 | [`route_trace.py`](./route_trace.py) | אלגוריתם Traceroute עצמאי, לשימוש באתר או משורת הפקודה. |
 | [`templates/auth.html`](./templates/auth.html) | תבנית משותפת למסכי התחברות והרשמה. |
+| [`templates/verify_email.html`](./templates/verify_email.html) | אישור מפורש של קישור אימות הדוא״ל. |
+| [`templates/resend_verification.html`](./templates/resend_verification.html) | בקשת קישור אימות חדש. |
 | [`templates/dashboard.html`](./templates/dashboard.html) | המסך שאחרי ההתחברות: קלט יעד והצגת תוצאות. |
 | [`templates/admin_login.html`](./templates/admin_login.html) | טופס ההתחברות למנהל. |
 | [`templates/admin.html`](./templates/admin.html) | טבלת המשתמשים ופעולת מחיקה. |
@@ -146,6 +148,10 @@ Jinja היא שפת התבניות שמגיעה עם Flask. היא מאפשרת 
   - `username`, `email`: שם משתמש וכתובת דוא״ל, כל אחד ייחודי ולא ריק.
   - `password_hash`: ה-hash של הסיסמה, לא הסיסמה עצמה.
   - `created_at`: זמן יצירת החשבון, עם ערך ברירת מחדל של זמן מסד הנתונים.
+  - `email_verified`: מציין אם המשתמש אישר את כתובת הדוא״ל. משתמשים קיימים
+    נשארים מאומתים לאחר העדכון.
+  - טבלת `email_verification` שומרת hash של קישור חד-פעמי ואת מועד תפוגתו; הטוקן
+    עצמו אינו נשמר במסד.
 - `conn.commit()` שומר שינויי SQL. `cursor.close()` ו-`conn.close()` משחררים
   משאבים.
 - `init_db()` נקראת כאשר Python טוען את `app.py`. לכן מסד הנתונים חייב להיות
@@ -155,9 +161,11 @@ Jinja היא שפת התבניות שמגיעה עם Flask. היא מאפשרת 
 
 | כתובת ושיטה | פונקציה | התנהגות |
 |---|---|---|
-| `/` ו-`/login` — `GET`, `POST` | `login()` | מציג את מסך ההתחברות. בשליחת הטופס מחפש משתמש לפי שם או דוא״ל, בודק את ה-hash ושומר `user_id` ו-`username` ב-session. הצלחה מעבירה ללוח הבקרה; כישלון מציג הודעת שגיאה. |
+| `/` ו-`/login` — `GET`, `POST` | `login()` | בודק את הסיסמה ואת אימות הדוא״ל לפני שמתחיל session למשתמש. |
 | `/home` — `GET` | `home()` | מפנה למסך ההתחברות. |
-| `/register` — `GET`, `POST` | `register()` | מציג טופס הרשמה. בודק ששתי הסיסמאות זהות, יוצר hash ושומר משתמש חדש במסד. שם משתמש או דוא״ל כפולים אמורים להציג הודעת שגיאה. |
+| `/register` — `GET`, `POST` | `register()` | יוצר משתמש לא מאומת ושולח קישור אישור בדוא״ל. |
+| `/verify/<token>` — `GET`, `POST` | `verify_email()` | מציג אישור מפורש; POST מאמת את הקישור החד-פעמי ומסמן את הדוא״ל כמאומת. |
+| `/resend-verification` — `GET`, `POST` | `resend_verification()` | שולח קישור חדש בלי לחשוף אם כתובת קיימת; מוגבל לשליחה אחת בדקה לחשבון. |
 | `/dashboard` — `GET`, `POST` | `dashboard()` | דורש `user_id` ב-session. מציג טופס; בשליחת יעד מפעיל את `run_manual_traceroute()` ומעביר את התוצאות לתבנית. |
 | `/logout` — `GET` | `logout()` | מנקה את כל נתוני ה-session ומפנה להתחברות. |
 | `/admin/login` — `GET`, `POST` | `admin_login()` | מציג טופס מנהל ובודק את פרטי המנהל שמוגדרים כרגע ישירות בקוד. הצלחה מסמנת `is_admin` ב-session. |

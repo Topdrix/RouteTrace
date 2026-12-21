@@ -47,3 +47,25 @@ and does not require the Flask server or PostgreSQL to be running.
 
 Asterisks in the results mean that no ICMP response arrived before that hop's
 timeout.
+
+## Run the encrypted G1/G2 socket protocol
+
+G1 is the TCP server and G2 is the TCP client. Both use ephemeral X25519 key
+agreement and ChaCha20-Poly1305 encryption. The implementation is protocol
+layering for learning and is not a replacement for certificate-authenticated TLS.
+
+1. Start G1:
+
+```text
+python socket_server.py --host 127.0.0.1 --port 8765
+```
+
+2. In another terminal, start G2:
+
+```text
+python socket_client.py --host 127.0.0.1 --port 8765 example.com
+```
+
+Frames contain a 4-byte big-endian length followed by UTF-8 JSON. The handshake
+uses ephemeral X25519 keys; application messages are encrypted JSON inside
+protocol frames.

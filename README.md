@@ -12,10 +12,13 @@ ICMP responses through Python sockets. It does not call the operating system's
 
 1. Install the packages with `python -m pip install -r requirements.txt`.
 2. Make sure PostgreSQL is running and the database connection settings near
-   the top of `app.py` match your local database.
+   the top of `app.py` match your local database, or set `DB_HOST`, `DB_NAME`,
+   `DB_USER`, and `DB_PASS` in `.env`.
 3. Copy `.env.example` to `.env`. Set the SMTP values from your email provider,
    including its verified sender address. Set `APP_BASE_URL` to your public
    HTTPS URL when deployed. Keep `.env` private.
+   Set `ADMIN_USERNAME` and `ADMIN_PASSWORD` before using `/admin`; admin access
+   is disabled until `ADMIN_PASSWORD` is configured.
 4. Start the app with `python app.py`, then open `http://127.0.0.1:5000`.
 5. Register an account and confirm the email link before logging in.
 

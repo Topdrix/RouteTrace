@@ -29,12 +29,16 @@
         <section class="trace-card" aria-labelledby="trace-title">
             <h2 class="section-label" id="trace-title">Start a new trace</h2>
             <form class="trace-form" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <input class="trace-input" type="text" name="target" value="{{ target or '' }}" placeholder="Enter a host, e.g. example.com" aria-label="Host name or IP address" required>
                 <button class="primary-button" type="submit">
                     Run trace
                     <span class="button-arrow" aria-hidden="true">→</span>
                 </button>
             </form>
+            {% if error %}
+                <p class="trace-error" role="alert">{{ error }}</p>
+            {% endif %}
             <p class="trace-footnote">RouteTrace follows each hop between your network and the destination.</p>
         </section>
 
@@ -62,5 +66,16 @@
 
         <p class="dashboard-footer">RouteTrace · Clear insight into every connection</p>
     </main>
+    <script>
+        const traceForm = document.querySelector('.trace-form');
+        const traceButton = traceForm?.querySelector('button[type="submit"]');
+
+        traceForm?.addEventListener('submit', () => {
+            if (traceButton) {
+                traceButton.disabled = true;
+                traceButton.firstChild.textContent = 'Tracing...';
+            }
+        });
+    </script>
 </body>
 </html>

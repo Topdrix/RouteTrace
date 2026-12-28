@@ -509,6 +509,16 @@ a:hover {
     font-size: 11px;
 }
 
+.trace-error {
+    margin: 12px 0 0;
+    padding: 11px 13px;
+    border: 1px solid #f1d0cc;
+    border-radius: 9px;
+    background: #fff5f3;
+    color: #974239;
+    font-size: 12px;
+}
+
 .results-card {
     margin-top: 22px;
     padding: 26px clamp(22px, 4vw, 34px);

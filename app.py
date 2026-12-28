@@ -27,7 +27,15 @@ app.config.update(
 DB_HOST = "localhost"
 DB_NAME = "pufferfish_db"
 DB_USER = "postgres"
-DB_PASS = "1234"
+DB_PASS = ""
+
+DB_HOST = os.getenv('DB_HOST', DB_HOST)
+DB_NAME = os.getenv('DB_NAME', DB_NAME)
+DB_USER = os.getenv('DB_USER', DB_USER)
+DB_PASS = os.getenv('DB_PASS', DB_PASS)
+
+ADMIN_USERNAME = os.getenv('ADMIN_USERNAME', 'admin')
+ADMIN_PASSWORD = os.getenv('ADMIN_PASSWORD', '')
 
 APP_BASE_URL = os.getenv('APP_BASE_URL', 'http://127.0.0.1:5000').rstrip('/')
 MAIL_SERVER = os.getenv('MAIL_SERVER', '')
@@ -354,13 +362,26 @@ def dashboard():
     
     traceroute_results = []
     target_host = None
+    error = None
     
     if request.method == 'POST':
+        validate_csrf()
         target_host = request.form.get('target', '').strip()
         if target_host:
-            traceroute_results = add_hop_locations(run_manual_traceroute(target_host))
+            trace_results = run_manual_traceroute(target_host)
+            if trace_results and trace_results[0]['ip'].startswith('Error:'):
+                error = trace_results[0]['ip'].removeprefix('Error: ').strip()
+            else:
+                traceroute_results = add_hop_locations(trace_results)
         
-    return render_template('dashboard.html', username=session['username'], results=traceroute_results, target=target_host)
+    return render_template(
+        'dashboard.html',
+        username=session['username'],
+        results=traceroute_results,
+        target=target_host,
+        error=error,
+        csrf_token=get_csrf_token(),
+    )
 
 @app.route('/logout')
 def logout():
@@ -370,14 +391,19 @@ def logout():
 @app.route('/admin/login', methods=['GET', 'POST'])
 def admin_login():
     error = None
+    csrf_token = get_csrf_token()
     if request.method == 'POST':
+        validate_csrf()
         username = request.form.get('username')
         password = request.form.get('password')
-        if username == 'admin' and password == 'admin123':
+        if not ADMIN_PASSWORD:
+            error = 'Admin access is not configured. Set ADMIN_PASSWORD in the server environment.'
+        elif secrets.compare_digest(username or '', ADMIN_USERNAME) and secrets.compare_digest(password or '', ADMIN_PASSWORD):
             session['is_admin'] = True
             return redirect(url_for('admin_dashboard'))
-        error = 'Invalid admin credentials.'
-    return render_template('admin_login.html', error=error, csrf_token='secret_csrf')
+        elif ADMIN_PASSWORD:
+            error = 'Invalid admin credentials.'
+    return render_template('admin_login.html', error=error, csrf_token=csrf_token)
 
 @app.route('/admin')
 def admin_dashboard():
@@ -401,12 +427,13 @@ def admin_dashboard():
                 pass
         users.append(user_data)
 
-    return render_template('admin.html', users=users, csrf_token='secret_csrf')
+    return render_template('admin.html', users=users, csrf_token=get_csrf_token())
 
 @app.route('/admin/delete/<int:user_id>', methods=['POST'])
 def admin_delete_user(user_id):
     if not session.get('is_admin'):
         return redirect(url_for('admin_login'))
+    validate_csrf()
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute('DELETE FROM "user" WHERE id = %s', (user_id,))
@@ -416,4 +443,4 @@ def admin_delete_user(user_id):
     return redirect(url_for('admin_dashboard'))
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(debug=os.getenv('FLASK_DEBUG', 'false').lower() == 'true')

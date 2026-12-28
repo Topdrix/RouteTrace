@@ -156,6 +156,29 @@ class EmailVerificationTests(unittest.TestCase):
         )
         self.assertTrue(connection.committed)
 
+    def test_dashboard_post_requires_csrf(self):
+        with self.client.session_transaction() as current_session:
+            current_session['user_id'] = 7
+            current_session['username'] = 'person'
+
+        response = self.client.post('/dashboard', data={'target': 'example.com'})
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_admin_login_is_disabled_until_password_is_configured(self):
+        with patch.object(self.app_module, 'ADMIN_PASSWORD', ''):
+            response = self.client.post(
+                '/admin/login',
+                data={
+                    'csrf_token': self.csrf_token('/admin/login'),
+                    'username': 'admin',
+                    'password': 'anything',
+                },
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'Admin access is not configured', response.data)
+
 
 if __name__ == '__main__':
     unittest.main()
